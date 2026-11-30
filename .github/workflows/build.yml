@@ -1,0 +1,41 @@
+name: Build August AI Mod (Fabric 1.21.1)
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Unpack ZIP
+        run: |
+          if [ -f "august-ai-mod-fabric-1.21.1.zip" ] && [ ! -f "build.gradle" ]; then
+            unzip -o august-ai-mod-fabric-1.21.1.zip
+          fi
+
+      - name: Setup Java 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+
+      - name: Setup Gradle 8.10.2
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.10.2'
+
+      - name: Build Fabric Mod JAR
+        run: gradle build --no-daemon
+
+      - name: Upload Ready JAR Mod
+        uses: actions/upload-artifact@v4
+        with:
+          name: august-ai-mod-1.21.1-fabric
+          path: |
+            build/libs/*.jar
+            !build/libs/*-sources.jar
